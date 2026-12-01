@@ -1,25 +1,27 @@
-//Importamos Express
+//*IMPORTAMOS EXPRESS, ROUTES
 const express = require("express");
-//Creamos el servidor
+const authorsRouter = require("./routes/authors");
+const postsRouter = require("./routes/posts");
+
+//*CREAMOS SERVIDOR / APP
 const app = express();
-//Definimos puerto
+
+//*DEFINIMOS PUERTO
 const PORT = process.env.PORT || 3000;
 
-//importamos routes
-const authorsRouter = require("./routes/authors");
-
-//Middleware para leer lo que llega en .req
+//*MIDDLEWARES PARA LEER .req
 app.use(express.json());
 
-//
+//*UTILIDADES DE ROUTES
 app.use("/authors", authorsRouter);
+app.use("/posts", postsRouter);
 
 /*Mje de Prueba
 app.get("/", (req, res) => {
   res.json({ message: "Hello World" });
 });*/
 
-//Iniciamos el servidor en el puerto
+//*ESCUCHAMOS AL PUERTO, LO INICIAMOS
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
 });
