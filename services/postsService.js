@@ -24,8 +24,7 @@ async function getPostsByAuthor(authorId) {
         authors.id AS author_id,
         authors.name AS author_name,
         authors.email AS author_email
-      FROM posts
-      JOIN authors ON posts.author_id = authors.id
+      FROM posts JOIN authors ON posts.author_id = authors.id
       WHERE posts.author_id = $1
       ORDER BY posts.created_at DESC`,
     [authorId],
