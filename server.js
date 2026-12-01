@@ -2,6 +2,7 @@
 const express = require("express");
 const authorsRouter = require("./routes/authors");
 const postsRouter = require("./routes/posts");
+const { notFoundHandler, errorHandler } = require("./middlewares/errorHandler");
 
 //*CREAMOS SERVIDOR / APP
 const app = express();
@@ -16,10 +17,9 @@ app.use(express.json());
 app.use("/authors", authorsRouter);
 app.use("/posts", postsRouter);
 
-/*Mje de Prueba
-app.get("/", (req, res) => {
-  res.json({ message: "Hello World" });
-});*/
+//*UTILIDADES DE MANEJADORES DE ERRORES MIDDLEWARE
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 //*ESCUCHAMOS AL PUERTO, LO INICIAMOS
 app.listen(PORT, () => {

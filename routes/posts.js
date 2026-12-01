@@ -86,6 +86,7 @@ router.post("/", async (req, res) => {
     res.status(201).json(newPost);
   } catch (error) {
     if (error.code === "23503") {
+      //todo: ESTE ERROR LO REGISTRA LA DB
       return res.status(404).json({ error: "El autor especificado no existe" });
     }
     console.error("Error creando post:", error);
