@@ -3,7 +3,7 @@ const express = require("express");
 const router = express.Router();
 const authorsService = require("../services/authorsService");
 
-//TODO: CRUD CORRECTOS, PERO VAN A CAMBIAR CON DB !!!!!!!
+//TODO: CRUD CORRECTOS, CONECTADOS A DB !!!!!!!
 // GET Obtener todos los autores
 router.get("/", async (req, res) => {
   try {

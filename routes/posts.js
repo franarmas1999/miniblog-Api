@@ -1,97 +1,107 @@
 //*IMPOR EXPRESS Y SU OBJ ROUTER
 const express = require("express");
 const router = express.Router();
+const postsService = require("../services/postsService");
+const authorsService = require("../services/authorsService");
 
-//!ESTE ARRAY SE REEMPLAZARA POR DB !!!!!!
-let posts = [
-  {
-    id: 1,
-    title: "Introducción a Node.js",
-    content: "Node.js es un runtime de JavaScript...",
-    author_id: 1,
-    published: true,
-  },
-  {
-    id: 2,
-    title: "PostgreSQL vs MySQL",
-    content: "Ambas bases de datos tienen ventajas...",
-    author_id: 2,
-    published: true,
-  },
-  {
-    id: 3,
-    title: "APIs RESTful",
-    content: "REST es un estilo arquitectónico...",
-    author_id: 1,
-    published: true,
-  },
-  {
-    id: 4,
-    title: "Manejo de errores en Express",
-    content: "El manejo apropiado de errores...",
-    author_id: 3,
-    published: false,
-  },
-  {
-    id: 5,
-    title: "Async/Await explicado",
-    content: "Las promesas simplifican el código asíncrono...",
-    author_id: 1,
-    published: false,
-  },
-];
-
-//TODO: CRUD CORRECTOS, PERO VAN A CAMBIAR CON DB !!!!!!!
-// GET /posts - Obtener todos los posts
-router.get("/", (req, res) => {
-  res.json(posts);
-});
-
-// GET /posts/:id - Obtener un post por ID
-router.get("/:id", (req, res) => {
-  const post = posts.find((p) => p.id === parseInt(req.params.id));
-  if (!post) {
-    return res.status(404).json({ error: "Post no encontrado" });
+//TODO: //TODO: CRUD CORRECTOS, CONECTADOS A DB !!!!!!!
+// GET Obtener todos los posts
+router.get("/", async (req, res) => {
+  try {
+    const posts = await postsService.getAllPosts();
+    res.json(posts);
+  } catch (error) {
+    console.error("Error obteniendo posts:", error);
+    res.status(500).json({ error: "Error interno del servidor" });
   }
-  res.json(post);
 });
 
-// POST /posts - Crear un nuevo post
-router.post("/", (req, res) => {
+// GET Obtener un post por ID
+router.get("/:id", async (req, res) => {
+  const id = parseInt(req.params.id);
+  if (Number.isNaN(id)) {
+    return res.status(400).json({ error: "El id debe ser un número" });
+  }
+
+  try {
+    const post = await postsService.getPostById(id);
+    if (!post) {
+      return res.status(404).json({ error: "Post no encontrado" });
+    }
+    res.json(post);
+  } catch (error) {
+    console.error("Error obteniendo post:", error);
+    res.status(500).json({ error: "Error interno del servidor" });
+  }
+});
+
+//GET post de autor, con datos de autor, por ID
+router.get("/author/:authorId", async (req, res) => {
+  const authorId = parseInt(req.params.authorId);
+  if (Number.isNaN(authorId)) {
+    return res.status(400).json({ error: "El authorId debe ser un número" });
+  }
+
+  try {
+    const author = await authorsService.getAuthorById(authorId);
+    if (!author) {
+      return res.status(404).json({ error: "Autor no encontrado" });
+    }
+
+    const posts = await postsService.getPostsByAuthor(authorId);
+    res.json(posts);
+  } catch (error) {
+    console.error("Error obteniendo posts del autor:", error);
+    res.status(500).json({ error: "Error interno del servidor" });
+  }
+});
+
+// POST Crear un nuevo post
+router.post("/", async (req, res) => {
   const { title, content, author_id, published } = req.body;
+
   if (
     typeof title !== "string" ||
     title.trim() === "" ||
     typeof content !== "string" ||
     content.trim() === "" ||
-    !author_id
+    !Number.isInteger(author_id)
   ) {
-    return res
-      .status(400)
-      .json({ error: "Título, contenido y author_id son requeridos" });
+    return res.status(400).json({
+      error: "Título, contenido y author_id (número entero) son requeridos",
+    });
   }
+
   if (published !== undefined && typeof published !== "boolean") {
     return res.status(400).json({ error: "published debe ser true o false" });
   }
 
-  const newPost = {
-    id: posts.length + 1,
-    title,
-    content,
-    author_id,
-    published: published || false,
-  };
-  posts.push(newPost);
-  res.status(201).json(newPost);
+  try {
+    const newPost = await postsService.createPost({
+      title,
+      content,
+      author_id,
+      published,
+    });
+    res.status(201).json(newPost);
+  } catch (error) {
+    if (error.code === "23503") {
+      return res.status(404).json({ error: "El autor especificado no existe" });
+    }
+    console.error("Error creando post:", error);
+    res.status(500).json({ error: "Error interno del servidor" });
+  }
 });
 
-// PUT /posts/:id - Actualizar un post
-router.put("/:id", (req, res) => {
-  const post = posts.find((p) => p.id === parseInt(req.params.id));
-  if (!post) {
-    return res.status(404).json({ error: "Post no encontrado" });
+// PUT Actualizar un post
+router.put("/:id", async (req, res) => {
+  const id = parseInt(req.params.id);
+  if (Number.isNaN(id)) {
+    return res.status(400).json({ error: "El id debe ser un número" });
   }
+
   const { title, content, published } = req.body;
+
   if (
     title !== undefined &&
     (typeof title !== "string" || title.trim() === "")
@@ -107,20 +117,40 @@ router.put("/:id", (req, res) => {
   if (published !== undefined && typeof published !== "boolean") {
     return res.status(400).json({ error: "published debe ser true o false" });
   }
-  if (title !== undefined) post.title = title;
-  if (content !== undefined) post.content = content;
-  if (published !== undefined) post.published = published;
-  res.status(200).json(post);
+
+  try {
+    const post = await postsService.updatePost(id, {
+      title,
+      content,
+      published,
+    });
+    if (!post) {
+      return res.status(404).json({ error: "Post no encontrado" });
+    }
+    res.status(200).json(post);
+  } catch (error) {
+    console.error("Error actualizando post:", error);
+    res.status(500).json({ error: "Error interno del servidor" });
+  }
 });
 
-// DELETE /posts/:id - Eliminar un post
-router.delete("/:id", (req, res) => {
-  const index = posts.findIndex((p) => p.id === parseInt(req.params.id));
-  if (index === -1) {
-    return res.status(404).json({ error: "Post no encontrado" });
+// DELETE Eliminar un post
+router.delete("/:id", async (req, res) => {
+  const id = parseInt(req.params.id);
+  if (Number.isNaN(id)) {
+    return res.status(400).json({ error: "El id debe ser un número" });
   }
-  posts.splice(index, 1);
-  res.status(204).send();
+
+  try {
+    const eliminados = await postsService.deletePost(id);
+    if (eliminados === 0) {
+      return res.status(404).json({ error: "Post no encontrado" });
+    }
+    res.status(204).send();
+  } catch (error) {
+    console.error("Error eliminando post:", error);
+    res.status(500).json({ error: "Error interno del servidor" });
+  }
 });
 
 //*EXPORTAMOS, PARA LLAMAR EN SERVER.JS
