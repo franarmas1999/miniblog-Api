@@ -21,6 +21,7 @@
   },
   "homepage": "https://github.com/franarmas1999/miniblog-Api#readme",
   "dependencies": {
-    "express": "^5.3.0"
+    "express": "^5.3.0",
+    "pg": "^8.23.1"
   }
 }
