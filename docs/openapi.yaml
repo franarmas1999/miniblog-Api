@@ -7,10 +7,10 @@ info:
     Desarrollada con Node.js, Express y PostgreSQL.
 
 servers:
-  - url: http://localhost:3000
-    description: Servidor local
-  - url: https://TU-APP.up.railway.app
+  - url: https://miniblog-api-production-e161bc62.up.railway.app
     description: Producción (Railway)
+  - url: http://localhost:3000
+    description: Local
 
 tags:
   - name: Authors
