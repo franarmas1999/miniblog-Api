@@ -9,6 +9,8 @@ afterAll(async () => {
   await pool.end();
 });
 
+//TODO: DESCRIBE ES SOLO PARA AGRUPAR, TEST LO QUE SE PRUEBA, EXPECT LO QUE SE ESPERA
+
 describe("API de authors", () => {
   // Email único por ejecución, para que el test se pueda repetir
   const email = `test-${Date.now()}@example.com`;
@@ -24,7 +26,7 @@ describe("API de authors", () => {
     expect(res.body.email).toBe(email);
     expect(res.body.id).toBeDefined();
 
-    authorId = res.body.id; // lo guardamos para los tests siguientes
+    authorId = res.body.id; //TODO ACA QUEDA DEFINIDO AUTHOR.ID
   });
 
   test("POST /authors sin name devuelve 400", async () => {

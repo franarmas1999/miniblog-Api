@@ -14,6 +14,14 @@ app.use(express.json());
 app.use("/authors", authorsRouter);
 app.use("/posts", postsRouter);
 
+//*PARA SABER QUE LA API VIVE
+app.get("/", (req, res) => {
+  res.json({
+    message: "MiniBlog API",
+    endpoints: { authors: "/authors", posts: "/posts", docs: "/api-docs" },
+  });
+});
+
 //*UTILIDADES DE MANEJADORES DE ERRORES MIDDLEWARE
 app.use(notFoundHandler);
 app.use(errorHandler);

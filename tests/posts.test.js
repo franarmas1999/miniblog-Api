@@ -4,11 +4,13 @@ import request from "supertest";
 import app from "../app.js";
 import pool from "../db/config.js";
 
+//TODO: DESCRIBE ES SOLO PARA AGRUPAR, TEST LO QUE SE PRUEBA, EXPECT LO QUE SE ESPERA
+
 describe("API de posts", () => {
   let authorId; // autor propio de este archivo de tests
   let postId; // post que vamos a crear y reutilizar
 
-  // Antes de todos los tests: creamos un autor para colgarle los posts
+  //* ANTES DE TODO, CREAMOS UN AUTOR PARA EJECUTAR LOS POSTS TESTS
   beforeAll(async () => {
     const res = await request(app)
       .post("/authors")
@@ -17,7 +19,7 @@ describe("API de posts", () => {
         email: `posts-test-${Date.now()}@example.com`,
       });
 
-    authorId = res.body.id;
+    authorId = res.body.id; //TODO ACA QUEDA DEFINIDO AUTHOR.ID, EL ID SE LO DA LA DB
   });
 
   //* AL TERMINAR, BORRAMOS EL AUTOT (SUS POSTS SE BORRAN POR CASCADE)
@@ -45,7 +47,7 @@ describe("API de posts", () => {
     expect(res.body.published).toBe(true);
     expect(res.body.id).toBeDefined();
 
-    postId = res.body.id;
+    postId = res.body.id; //TODO ACA QUEDA DEFINIDO POST.ID
   });
 
   test("POST /posts sin title devuelve 400", async () => {
