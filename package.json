@@ -23,7 +23,9 @@
   "homepage": "https://github.com/franarmas1999/miniblog-Api#readme",
   "dependencies": {
     "express": "^5.3.0",
-    "pg": "^8.23.1"
+    "pg": "^8.23.1",
+    "swagger-ui-express": "^5.0.1",
+    "yamljs": "^0.3.0"
   },
   "devDependencies": {
     "supertest": "^7.3.2",
